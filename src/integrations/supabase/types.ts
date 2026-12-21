@@ -275,7 +275,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      verify_certificate: {
+        Args: { certificate_id: string }
+        Returns: {
+          course_name: string
+          id: string
+          issued_at: string
+          learner_name: string
+          score: number
+          total: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

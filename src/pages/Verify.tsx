@@ -21,16 +21,22 @@ const Verify = () => {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (!certId) return;
+    let cancelled = false;
+    setCert(null);
+    setLoading(true);
+    if (!certId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(certId)) {
+      setLoading(false);
+      return;
+    }
     supabase
-      .from("certificates")
-      .select("id, course_name, learner_name, score, total, issued_at")
-      .eq("id", certId)
+      .rpc("verify_certificate", { certificate_id: certId })
       .maybeSingle()
       .then(({ data }) => {
+        if (cancelled) return;
         setCert((data as CertRow) ?? null);
         setLoading(false);
       });
+    return () => { cancelled = true; };
   }, [certId]);
 
   const share = async () => {
