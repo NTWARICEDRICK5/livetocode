@@ -1,4 +1,4 @@
 # Current work
-- Completed: all 56 courses have three labs and eight quiz questions.
-- Completed: labs and quizzes are accessible on original and expanded course pages.
-- Verified: all course pages render assessments; quiz submission/retry and 58 tests pass.
+- Redesign the landing page with a coding preview, learning paths, learning experience, and clear calls to action.
+- Upgrade navigation, footer, and the existing AI Mentor launcher without changing learning or AI logic.
+- Verify destinations, mentor open/close/chat, search, desktop/mobile layouts, tests, and code checks.

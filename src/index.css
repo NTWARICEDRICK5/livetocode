@@ -166,3 +166,25 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .footer-stream { animation: none; }
 }
+
+@layer components {
+  .landing-shell { @apply w-full max-w-[1200px] mx-auto px-6 md:px-10; }
+  .landing-eyebrow { @apply text-[10px] font-semibold tracking-[0.18em] text-primary mb-4; }
+  .landing-heading { @apply text-3xl md:text-4xl font-bold tracking-[-0.04em] leading-tight; }
+  .landing-button-primary { @apply inline-flex justify-center items-center gap-3 px-5 py-3.5 rounded-lg bg-gradient-primary text-primary-foreground text-sm font-semibold transition-all hover:opacity-90 hover:-translate-y-0.5; }
+  .landing-button-secondary { @apply inline-flex justify-center items-center gap-2.5 px-5 py-3.5 rounded-lg border border-border bg-card/50 text-foreground text-sm font-medium transition-colors hover:border-primary/50 hover:bg-primary/5; }
+  .landing-path { @apply p-6 rounded-xl border border-border/80 bg-card/50 transition-all duration-200 hover:border-primary/40 hover:bg-card hover:-translate-y-1; }
+  .landing-step { @apply p-5 rounded-xl border border-border bg-card/40 transition-colors hover:border-primary/40 hover:bg-card; }
+  .landing-hero { background: radial-gradient(ellipse at 80% 30%, hsl(var(--primary) / 0.055), transparent 55%), hsl(var(--background)); }
+  .landing-grid { background-image: linear-gradient(hsl(var(--border) / 0.2) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border) / 0.2) 1px, transparent 1px); background-size: 56px 56px; mask-image: linear-gradient(to bottom, transparent, black 25%, transparent); }
+  .landing-editor { box-shadow: 0 25px 90px -35px hsl(var(--primary) / 0.12); }
+  .landing-cta { background: radial-gradient(ellipse at 85% 80%, hsl(var(--primary) / 0.1), transparent 70%), hsl(var(--card) / 0.5); }
+}
+@layer base {
+  :root { --muted-foreground: 215 16% 65%; --brand-blue: 211 95% 65%; }
+  a:focus-visible, button:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

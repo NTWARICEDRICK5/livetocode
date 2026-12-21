@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Bot, Send, X, Loader2, Sparkles, BookOpen } from "lucide-react";
 import type { MentorRequest } from "@/lib/mentor";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface Msg {
   role: "user" | "assistant";
@@ -57,6 +58,9 @@ const TutorChat = () => {
   const [topic, setTopic] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<string[]>(DEFAULT_SUGGESTIONS);
   const endRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
   const { pathname, search } = useLocation();
 
   // keep the latest context available to `send` without re-registering listeners
@@ -81,8 +85,29 @@ const TutorChat = () => {
   }, []);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, open]);
+    const pane = endRef.current?.parentElement;
+    if (pane) pane.scrollTop = pane.scrollHeight;
+  }, [messages]);
+
+  useEffect(() => {
+    if (!open) {
+      if (previousFocus.current) {
+        const target = previousFocus.current.isConnected ? previousFocus.current : launcherRef.current;
+        target?.focus({ preventScroll: true });
+        previousFocus.current = null;
+      }
+      return;
+    }
+    previousFocus.current = document.activeElement as HTMLElement;
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
 
   const send = async (text: string) => {
@@ -158,33 +183,41 @@ const TutorChat = () => {
 
   if (!open) {
     return (
+      <Tooltip>
+      <TooltipTrigger asChild>
       <button
+        ref={launcherRef}
         onClick={() => setOpen(true)}
         aria-label="Open AI Mentor"
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-primary text-primary-foreground font-semibold shadow-lg glow-cyan hover:scale-105 transition-transform"
+        aria-haspopup="dialog"
+        aria-expanded={false}
+        className="fixed bottom-5 right-5 z-50 flex items-center justify-center w-14 h-14 rounded-2xl border border-primary/30 bg-gradient-primary text-primary-foreground shadow-lg hover:scale-105 transition-transform"
       >
-        <Bot className="w-5 h-5" />
-        <span className="hidden sm:inline">AI Mentor</span>
+        <Bot className="w-7 h-7" aria-hidden="true" />
       </button>
+      </TooltipTrigger>
+      <TooltipContent side="left">Ask CodeLearn AI</TooltipContent>
+      </Tooltip>
     );
   }
 
   return (
-    <div className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[420px] z-50 h-[70vh] max-h-[640px] flex flex-col card-glass rounded-2xl border border-primary/30 overflow-hidden shadow-2xl">
+    <div role="dialog" aria-modal="false" aria-labelledby="mentor-title" className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-[420px] z-50 h-[70dvh] max-h-[640px] flex flex-col card-glass rounded-2xl border border-primary/30 overflow-hidden shadow-2xl">
       <header className="flex items-center gap-2 px-4 py-3 border-b border-border/60 bg-card/60">
         <div className="w-8 h-8 rounded-lg bg-gradient-primary flex items-center justify-center">
           <Bot className="w-4 h-4 text-primary-foreground" />
         </div>
         <div className="flex-1">
-          <div className="text-sm font-bold">AI Mentor</div>
+          <div id="mentor-title" className="text-sm font-bold">AI Mentor</div>
           <div className="text-[11px] text-muted-foreground truncate">
             {topic ? `Lesson: ${topic}` : "Explain · Demo · Practice · Check"}
           </div>
         </div>
         <button
+          ref={closeRef}
           onClick={() => setOpen(false)}
           aria-label="Close AI Mentor"
-          className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+          className="p-3 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60"
         >
           <X className="w-4 h-4" />
         </button>
@@ -245,6 +278,7 @@ const TutorChat = () => {
         className="p-3 border-t border-border/60 flex items-end gap-2 bg-card/60"
       >
         <textarea
+          aria-label="Message AI Mentor"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {

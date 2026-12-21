@@ -83,7 +83,6 @@ const GlobalSearch = ({ variant = "button" }: Props) => {
               { label: "Dashboard", to: "/dashboard" },
               { label: "Courses", to: "/courses" },
               { label: "Learning Paths", to: "/paths" },
-              { label: "Projects", to: "/projects" },
               { label: "Playground", to: "/playground" },
               { label: "Templates", to: "/templates" },
               { label: "Notes", to: "/notes" },

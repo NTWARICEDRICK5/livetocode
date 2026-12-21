@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { Code2, Menu, X, LogOut, User as UserIcon, Bot } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
@@ -22,6 +22,7 @@ const AUTH_LINKS = [
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
   const { user, signOut } = useAuth();
   const links = user ? AUTH_LINKS : PUBLIC_LINKS;
 
@@ -34,8 +35,9 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/40 backdrop-blur-xl bg-background/80">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    <nav aria-label="Main navigation" className="fixed top-0 left-0 right-0 z-50 border-b border-border/60 backdrop-blur-xl bg-background/90">
+      {pathname === "/" && <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-card focus:p-3 focus:z-50">Skip to content</a>}
+      <div className="max-w-[1400px] mx-auto px-4 lg:px-6 h-20 flex items-center justify-between gap-3">
         <Link to="/" className="flex items-center gap-2 group shrink-0">
           <div className="w-9 h-9 rounded-lg bg-gradient-primary flex items-center justify-center glow-cyan group-hover:scale-105 transition-transform">
             <Code2 className="w-5 h-5 text-primary-foreground" />
@@ -53,23 +55,23 @@ const Navbar = () => {
 
         <div className="hidden lg:flex items-center gap-1">
           {links.map((link) => (
-            <Link
+            <NavLink
               key={link.label}
               to={link.href}
-              className="px-3 py-1.5 text-sm text-muted-foreground hover:text-primary transition-colors rounded-md hover:bg-secondary/50"
+              className={({ isActive }) => `px-2 py-2 text-xs xl:text-sm transition-colors rounded-md hover:bg-secondary/50 hover:text-primary ${isActive ? "text-primary bg-primary/5" : "text-muted-foreground"}`}
             >
               {link.label}
-            </Link>
+            </NavLink>
           ))}
           <button
             onClick={openMentor}
-            className="px-3 py-1.5 text-sm text-muted-foreground hover:text-primary transition-colors rounded-md hover:bg-secondary/50 flex items-center gap-1.5"
+            className="px-2 py-2 text-xs xl:text-sm text-muted-foreground hover:text-primary transition-colors rounded-md hover:bg-secondary/50 flex items-center gap-1.5"
           >
             <Bot className="w-4 h-4" /> AI Mentor
           </button>
         </div>
 
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden lg:flex items-center gap-2">
           <GlobalSearch />
 
           {user ? (
@@ -117,12 +119,15 @@ const Navbar = () => {
           )}
         </div>
 
-        <div className="flex md:hidden items-center gap-1">
+        <div className="flex lg:hidden items-center gap-1">
           <GlobalSearch variant="icon" />
           <button
             className="text-muted-foreground hover:text-foreground transition-colors p-2"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onKeyDown={(event) => { if (event.key === "Escape") setMenuOpen(false); }}
           >
             {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -130,16 +135,16 @@ const Navbar = () => {
       </div>
 
       {menuOpen && (
-        <div className="md:hidden border-t border-border bg-card/90 backdrop-blur-xl">
+        <div id="mobile-navigation" className="lg:hidden border-t border-border bg-card/95 backdrop-blur-xl max-h-[calc(100dvh-5rem)] overflow-y-auto" onKeyDown={(event) => { if (event.key === "Escape") setMenuOpen(false); }}>
           {links.map((link) => (
-            <Link
+            <NavLink
               key={link.label}
               to={link.href}
-              className="block px-6 py-3 text-sm text-muted-foreground hover:text-primary hover:bg-secondary/30 transition-colors"
+              className={({ isActive }) => `block px-6 py-3 text-sm hover:text-primary hover:bg-secondary/30 transition-colors ${isActive ? "text-primary bg-primary/5" : "text-muted-foreground"}`}
               onClick={() => setMenuOpen(false)}
             >
               {link.label}
-            </Link>
+            </NavLink>
           ))}
           <button
             onClick={openMentor}
@@ -157,6 +162,7 @@ const Navbar = () => {
             </Link>
           )}
           <div className="px-6 py-4">
+            {!user && <Link to="/auth" className="block text-center mb-3 py-2 text-sm text-muted-foreground" onClick={() => setMenuOpen(false)}>Sign in</Link>}
             {user ? (
               <button
                 onClick={() => {
@@ -169,7 +175,7 @@ const Navbar = () => {
               </button>
             ) : (
               <Link
-                to="/auth"
+                to="/auth?mode=signup"
                 className="block text-center px-4 py-2 text-sm font-semibold rounded-lg bg-gradient-primary text-primary-foreground"
                 onClick={() => setMenuOpen(false)}
               >
