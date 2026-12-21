@@ -7,6 +7,9 @@ import Footer from "@/components/Footer";
 import LessonStageTabs from "@/components/LessonStageTabs";
 import RecommendedForYou from "@/components/RecommendedForYou";
 import CourseOutline from "@/components/CourseOutline";
+import CourseLabs from "@/components/CourseLabs";
+import Quiz from "@/components/Quiz";
+import { getCourseAssessment } from "@/data/courseAssessments";
 import { getCatalogCourse } from "@/data/catalog";
 
 import { ChevronLeft, ChevronRight, BookOpen, Clock, ArrowLeft, CheckCircle2, Check, SearchX, Sparkles } from "lucide-react";
@@ -19,10 +22,12 @@ import { supabase } from "@/integrations/supabase/client";
 const CoursePage = () => {
   const { courseId } = useParams<{ courseId: string }>();
   const [activeLesson, setActiveLesson] = useState(0);
+  const [assessmentTab, setAssessmentTab] = useState<"labs" | "quiz" | null>(null);
   const [completedLessons, setCompletedLessons] = useState<Set<number>>(new Set());
   const { user } = useAuth();
 
   const course = courses.find((c) => c.id === courseId);
+  const assessment = course ? getCourseAssessment(course.id) : undefined;
 
   // Hydrate completed lessons for this course from DB when signed in
   useEffect(() => {
@@ -243,6 +248,25 @@ const CoursePage = () => {
         {/* Main content */}
         <main className="flex-1 min-w-0">
           <div className="max-w-4xl mx-auto px-6 py-10">
+            {assessment && (
+              <section className="mb-8" aria-label="Course labs and quiz">
+                <div className="flex flex-wrap gap-2 mb-4">
+                  <button onClick={() => setAssessmentTab(null)} aria-pressed={assessmentTab === null} className="px-4 py-2 rounded-xl border border-border text-sm font-semibold">Lessons</button>
+                  <button onClick={() => setAssessmentTab("labs")} aria-pressed={assessmentTab === "labs"} className="px-4 py-2 rounded-xl border border-primary/30 text-primary text-sm font-semibold">Labs</button>
+                  <button onClick={() => setAssessmentTab("quiz")} aria-pressed={assessmentTab === "quiz"} className="px-4 py-2 rounded-xl border border-primary/30 text-primary text-sm font-semibold">Course Quiz</button>
+                </div>
+                {assessmentTab === "labs" && <CourseLabs courseName={course.name} labs={assessment.labs} />}
+                {assessmentTab === "quiz" && (
+                  <div className="space-y-4">
+                    <h2 className="text-xl font-bold">{course.name} knowledge check</h2>
+                    <p className="text-sm text-muted-foreground">{assessment.quiz.length} questions · score 70% or higher to pass. This practice quiz does not award a certificate.</p>
+                    <Quiz key={course.id} questions={assessment.quiz} />
+                  </div>
+                )}
+              </section>
+            )}
+
+            <div hidden={assessmentTab !== null}>
             {/* Lesson header */}
             <div className="mb-8">
               <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
@@ -344,6 +368,7 @@ const CoursePage = () => {
 
             {/* Recommended for you */}
             <RecommendedForYou currentCourseId={course.id} />
+            </div>
 
           </div>
         </main>

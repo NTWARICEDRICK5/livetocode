@@ -9,6 +9,17 @@ const LEVEL_STYLES: Record<CourseLab["level"], string> = {
   Challenge: "bg-amber-500/10 border-amber-500/30 text-amber-300",
 };
 
+const PLAYGROUND_LANGUAGES = new Set(["python", "c", "cpp", "html", "css", "javascript", "typescript"]);
+
+const playgroundLink = (lab: CourseLab) => {
+  const params = new URLSearchParams({ lang: lab.language });
+  if (lab.starter) {
+    const bytes = new TextEncoder().encode(lab.starter);
+    params.set("code", btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+  }
+  return `/playground?${params}`;
+};
+
 interface Props {
   courseName: string;
   labs: CourseLab[];
@@ -66,12 +77,16 @@ const CourseLabs = ({ courseName, labs }: Props) => {
           </p>
 
           <div className="flex flex-wrap gap-2">
+            {PLAYGROUND_LANGUAGES.has(lab.language) ? (
             <Link
-              to="/playground"
+              to={playgroundLink(lab)}
               className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-gradient-primary text-primary-foreground font-semibold"
             >
               <Terminal className="w-3.5 h-3.5" /> Start lab in Playground
             </Link>
+            ) : (
+              <p className="text-xs text-muted-foreground w-full mb-2">Complete this lab in your own {courseName} environment. The Playground does not run this technology.</p>
+            )}
             <button
               onClick={() =>
                 askMentor({

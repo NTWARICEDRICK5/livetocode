@@ -188,7 +188,7 @@ const CourseOutline = ({ course }: { course: CatalogCourse }) => {
                         {assessment.quiz.length} questions · score 70% or higher to pass.
                       </p>
                     </div>
-                    <Quiz questions={assessment.quiz} />
+                    <Quiz key={course.id} questions={assessment.quiz} />
                   </>
                 ) : (
                   <p className="text-sm text-muted-foreground">The quiz for this course is being finalised.</p>
