@@ -1,6 +1,6 @@
 import TechIcon from "@/components/TechIcon";
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "react-router-dom";
 import { courses } from "@/data/courses";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -21,7 +21,15 @@ import { supabase } from "@/integrations/supabase/client";
 
 const CoursePage = () => {
   const { courseId } = useParams<{ courseId: string }>();
-  const [activeLesson, setActiveLesson] = useState(0);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedLesson = searchParams.get("lesson");
+  const selectedCourse = courses.find(item => item.id === courseId);
+  const requestedIndex = selectedCourse?.lessons.findIndex(item => item.id === requestedLesson) ?? -1;
+  const activeLesson = requestedIndex >= 0 ? requestedIndex : 0;
+  const setActiveLesson = (index: number) => {
+    const lessonId = selectedCourse?.lessons[index]?.id;
+    if (lessonId) setSearchParams(previous => { previous.set("lesson", lessonId); return previous; });
+  };
   const [assessmentTab, setAssessmentTab] = useState<"labs" | "quiz" | null>(null);
   const [completedLessons, setCompletedLessons] = useState<Set<number>>(new Set());
   const { user } = useAuth();

@@ -4,13 +4,15 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getPath } from "@/data/paths";
 import { courses } from "@/data/courses";
-import { useLearner } from "@/hooks/useLearner";
+import { catalog } from "@/data/catalog";
+import { useLearningOverview } from "@/hooks/useLearningOverview";
+import { pathLessonProgress } from "@/lib/pathProgress";
 import { ArrowRight, Briefcase, CheckCircle2, Circle, Compass } from "lucide-react";
 
 const PathDetail = () => {
   const { pathId } = useParams();
   const path = getPath(pathId);
-  const { progress } = useLearner();
+  const { user, progress, loading, error, retry } = useLearningOverview();
 
   if (!path) {
     return (
@@ -28,16 +30,13 @@ const PathDetail = () => {
   }
 
   const stepState = path.steps.map((s) => {
-    const course = courses.find((c) => c.id === s.courseId);
-    if (!course) return { step: s, course: undefined, pct: 0 };
-    const done = progress.filter((r) => r.course_id === course.id && r.completed).length;
-    return { step: s, course, pct: Math.round((done / course.lessons.length) * 100) };
+    const course = catalog.find((c) => c.id === s.courseId);
+    const interactive = courses.find((c) => c.id === s.courseId);
+    const state = pathLessonProgress({ ...path, steps: [s] }, courses, progress);
+    return { step: s, course, pct: state.percent, tracked: Boolean(interactive) };
   });
 
-  const linked = stepState.filter((s) => s.course);
-  const overall = linked.length
-    ? Math.round(linked.reduce((a, s) => a + s.pct, 0) / linked.length)
-    : 0;
+  const overall = pathLessonProgress(path, courses, progress);
 
   return (
     <div className="min-h-screen bg-background">
@@ -70,22 +69,22 @@ const PathDetail = () => {
               <Briefcase className="w-3 h-3 text-primary" /> {path.careers.join(" · ")}
             </span>
           </div>
-          <div className="max-w-md">
+          {user && loading ? <p role="status" className="text-sm text-muted-foreground">Loading your learning progress…</p> : user && error ? <div><p className="text-sm text-muted-foreground">Your progress couldn’t be loaded.</p><button onClick={() => retry()} className="text-sm text-primary mt-2">Try again</button></div> : user && overall.total > 0 ? <div className="max-w-md">
             <div className="h-2 rounded-full bg-secondary overflow-hidden">
-              <div className="h-full bg-gradient-primary transition-all" style={{ width: `${overall}%` }} />
+              <div className="h-full bg-gradient-primary transition-all" style={{ width: `${overall.percent}%` }} />
             </div>
             <div className="text-xs text-muted-foreground mt-1">
-              {overall}% of the courses in this path completed
+              {overall.completed}/{overall.total} tracked lessons completed. Course labs and quizzes are available separately.
             </div>
-          </div>
+          </div> : !user ? <Link to="/auth?mode=signup" className="text-sm text-primary">Create an account to save your lesson progress →</Link> : null}
         </header>
 
         <h2 className="text-xl font-bold mb-5">Roadmap</h2>
         <ol className="space-y-4">
-          {stepState.map(({ step, course, pct }, i) => (
+          {stepState.map(({ step, course, pct, tracked }, i) => (
             <li key={step.title} className="card-glass rounded-2xl p-5 flex gap-4">
               <div className="flex flex-col items-center">
-                {pct === 100 ? (
+                {user && !loading && !error && pct === 100 ? (
                   <CheckCircle2 className="w-6 h-6 text-primary" />
                 ) : (
                   <Circle className="w-6 h-6 text-muted-foreground/50" />
@@ -95,14 +94,14 @@ const PathDetail = () => {
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span className="text-xs font-bold text-primary">STAGE {i + 1}</span>
-                  {course && (
+                  {user && !loading && !error && tracked && (
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary/60 border border-border">
                       {pct}% complete
                     </span>
                   )}
-                  {!course && (
+                  {!tracked && (
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary/40 border border-border text-muted-foreground">
-                      Guided by the AI Mentor
+                      Lessons · Labs · Quiz · Projects
                     </span>
                   )}
                 </div>

@@ -10,10 +10,17 @@ interface Msg {
 }
 
 const DEFAULT_SUGGESTIONS = [
-  "Explain pointers in C simply",
-  "Why is my Python loop not stopping?",
-  "What should I learn after HTML and CSS?",
-  "Give me a practice task on JavaScript arrays",
+  "Explain a programming concept",
+  "Help me debug my code",
+  "Teach me Python",
+  "Help me build a project",
+  "Explain system architecture",
+];
+
+const GREETINGS = [
+  "Hey there! Need help learning something?",
+  "Stuck on a coding problem? I'm here to help!",
+  "What are we building today?",
 ];
 
 const renderMarkdown = (text: string) => {
@@ -44,6 +51,10 @@ const renderMarkdown = (text: string) => {
 
 const TutorChat = () => {
   const [open, setOpen] = useState(false);
+  const [greeting, setGreeting] = useState<string | null>(null);
+  const dismissedGreeting = useRef(false);
+  const openRef = useRef(false);
+  openRef.current = open;
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +62,7 @@ const TutorChat = () => {
     {
       role: "assistant",
       content:
-        "Hi! I'm your CodeLearn AI Mentor. Ask me anything about Python, C, C++, HTML, CSS, JavaScript or TypeScript — or paste code that isn't working and I'll debug it with you.",
+        "Hello! I'm your CodeLearn AI Mentor. I'm here to help you understand programming, solve problems, debug code and develop your engineering skills.\n\nWhat can I help you with today?",
     },
   ]);
   const [lessonContext, setLessonContext] = useState<string | null>(null);
@@ -68,9 +79,37 @@ const TutorChat = () => {
   contextRef.current = lessonContext;
   const sendRef = useRef<(t: string) => void>(() => {});
 
+  const launchMentor = () => {
+    previousFocus.current = document.activeElement as HTMLElement;
+    setGreeting(null);
+    setOpen(true);
+  };
+
+  useEffect(() => {
+    // Greetings are quiet, session-only, and never interrupt an open conversation.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let index = 0;
+    let hide: ReturnType<typeof setTimeout>;
+    const show = () => {
+      if (dismissedGreeting.current || openRef.current || document.visibilityState !== "visible") return;
+      setGreeting(GREETINGS[index % GREETINGS.length]);
+      index += 1;
+      hide = setTimeout(() => setGreeting(null), 10000);
+    };
+    const first = setTimeout(show, 6000);
+    const occasional = setInterval(show, 120000);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(hide);
+      clearInterval(occasional);
+    };
+  }, []);
+
   useEffect(() => {
     const openHandler = (e: Event) => {
       const detail = (e as CustomEvent<MentorRequest>).detail;
+      if (!openRef.current) previousFocus.current = document.activeElement as HTMLElement;
+      setGreeting(null);
       setOpen(true);
       if (detail?.context !== undefined) {
         setLessonContext(detail.context ?? null);
@@ -98,7 +137,6 @@ const TutorChat = () => {
       }
       return;
     }
-    previousFocus.current = document.activeElement as HTMLElement;
     closeRef.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -183,21 +221,27 @@ const TutorChat = () => {
 
   if (!open) {
     return (
+      <>
+      {greeting && <div className="fixed bottom-24 right-5 z-50 max-w-[min(280px,calc(100vw-2.5rem))] rounded-xl border border-primary/25 bg-card shadow-xl flex items-start p-2 animate-fade-in">
+        <button onClick={launchMentor} className="text-left px-2 py-2 text-xs leading-relaxed text-foreground">{greeting}</button>
+        <button aria-label="Dismiss mentor greeting" onClick={() => { dismissedGreeting.current = true; setGreeting(null); }} className="p-2 text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>
+      </div>}
       <Tooltip>
       <TooltipTrigger asChild>
       <button
         ref={launcherRef}
-        onClick={() => setOpen(true)}
+        onClick={launchMentor}
         aria-label="Open AI Mentor"
         aria-haspopup="dialog"
         aria-expanded={false}
-        className="fixed bottom-5 right-5 z-50 flex items-center justify-center w-14 h-14 rounded-2xl border border-primary/30 bg-gradient-primary text-primary-foreground shadow-lg hover:scale-105 transition-transform"
+        className="mentor-launcher fixed bottom-5 right-5 z-50 flex items-center justify-center w-14 h-14 rounded-2xl border border-primary/30 bg-gradient-primary text-primary-foreground shadow-lg hover:scale-105 transition-transform"
       >
         <Bot className="w-7 h-7" aria-hidden="true" />
       </button>
       </TooltipTrigger>
       <TooltipContent side="left">Ask CodeLearn AI</TooltipContent>
       </Tooltip>
+      </>
     );
   }
 

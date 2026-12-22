@@ -188,3 +188,16 @@ html {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+@keyframes mentor-nudge {
+  0%, 92%, 100% { translate: 0 0; }
+  95% { translate: 0 -4px; }
+  97% { translate: 0 0; }
+  98% { translate: 0 -2px; }
+}
+@layer components {
+  .mentor-launcher { box-shadow: 0 4px 25px hsl(var(--primary) / 0.2); animation: mentor-nudge 18s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mentor-launcher { animation: none; }
+}
