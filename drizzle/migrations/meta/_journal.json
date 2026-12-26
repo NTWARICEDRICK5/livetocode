@@ -8,6 +8,13 @@
       "when": 1797888437307,
       "tag": "0000_restrict_certificate_reads_preserve_link_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798266694979,
+      "tag": "0001_learner_challenges_projects_portfolios_plans",
+      "breakpoints": true
     }
   ]
 }

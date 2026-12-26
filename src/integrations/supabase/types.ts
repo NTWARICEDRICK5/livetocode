@@ -101,6 +101,34 @@ export type Database = {
         }
         Relationships: []
       }
+      challenge_completions: {
+        Row: {
+          challenge_day: string
+          challenge_id: string
+          code: string
+          completed_at: string
+          output: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_day: string
+          challenge_id: string
+          code: string
+          completed_at?: string
+          output: string
+          user_id: string
+        }
+        Update: {
+          challenge_day?: string
+          challenge_id?: string
+          code?: string
+          completed_at?: string
+          output?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       learning_activity: {
         Row: {
           course_id: string | null
@@ -209,6 +237,34 @@ export type Database = {
         }
         Relationships: []
       }
+      portfolios: {
+        Row: {
+          bio: string
+          display_name: string
+          id: string
+          is_public: boolean
+          show_certificates: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string
+          display_name?: string
+          id?: string
+          is_public?: boolean
+          show_certificates?: boolean
+          user_id: string
+        }
+        Update: {
+          bio?: string
+          display_name?: string
+          id?: string
+          is_public?: boolean
+          show_certificates?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -270,11 +326,62 @@ export type Database = {
         }
         Relationships: []
       }
+      project_progress: {
+        Row: {
+          completed_steps: number[]
+          is_shared: boolean
+          project_id: string
+          solution: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_steps?: number[]
+          is_shared?: boolean
+          project_id: string
+          solution?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_steps?: number[]
+          is_shared?: boolean
+          project_id?: string
+          solution?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      study_plans: {
+        Row: {
+          course_id: string
+          study_days: number[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id?: string
+          study_days?: number[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          course_id?: string
+          study_days?: number[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      read_public_portfolio: { Args: { portfolio_id: string }; Returns: Json }
       verify_certificate: {
         Args: { certificate_id: string }
         Returns: {

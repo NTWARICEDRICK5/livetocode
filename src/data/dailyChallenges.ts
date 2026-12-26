@@ -1,0 +1,9 @@
+export const dailyChallenges = [
+  { id: 'greeting', title: 'Your first greeting', language: 'python', task: 'Print Hello, CodeLearn! on one line, with exactly this punctuation.', starter: '# Print a greeting below\n', expected: 'Hello, CodeLearn!', hint: 'Use print() with a quoted string.' },
+  { id: 'sum', title: 'Add it up', language: 'javascript', task: 'Add 12 and 8, then log the result.', starter: 'const a = 12;\nconst b = 8;\n// Log their sum\n', expected: '20', hint: 'console.log(a + b) prints a sum.' },
+  { id: 'loop', title: 'Count to three', language: 'python', task: 'Use a loop to print 1, 2, and 3, each on a separate line.', starter: '# Use a loop, not three print statements\n', expected: '1\n2\n3', hint: 'range(1, 4) stops before 4.' },
+  { id: 'array', title: 'Double the numbers', language: 'javascript', task: 'Double [2, 4, 6] and log the result joined by commas without spaces.', starter: 'const numbers = [2, 4, 6];\n// Map and join the result\n', expected: '4,8,12', hint: 'Use .map(n => n * 2), then .join(",").' },
+  { id: 'function', title: 'Square a number', language: 'python', task: 'Define square(n), then print square(7).', starter: 'def square(n):\n    # Return the square\n    pass\n\nprint(square(7))\n', expected: '49', hint: 'Return n * n from the function.' },
+  { id: 'filter', title: 'Only even numbers', language: 'javascript', task: 'Filter [1, 2, 3, 4, 5, 6] for even values, then log them joined by commas.', starter: 'const numbers = [1, 2, 3, 4, 5, 6];\n', expected: '2,4,6', hint: 'n % 2 === 0 tests whether n is even.' },
+  { id: 'dictionary', title: 'Read a learner profile', language: 'python', task: 'Read name and points from the dictionary and print Ada: 30 points.', starter: 'learner = {"name": "Ada", "points": 30}\n', expected: 'Ada: 30 points', hint: 'An f-string can combine dictionary values and text.' },
+];
