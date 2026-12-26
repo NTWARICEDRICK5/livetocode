@@ -40,8 +40,8 @@ const ResetPassword = () => {
             <Code2 className="w-6 h-6 text-primary-foreground" />
           </div>
           <span className="font-bold text-2xl">
-            <span className="text-gradient-primary">Quad</span>
-            <span className="text-foreground">rant</span>
+            <span className="text-gradient-primary">Code</span>
+            <span className="text-foreground">Learn</span>
           </span>
         </Link>
 

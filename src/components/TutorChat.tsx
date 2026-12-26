@@ -18,7 +18,7 @@ const DEFAULT_SUGGESTIONS = [
 ];
 
 const GREETINGS = [
-  "Hey there! Need help learning something?",
+  "Hey, I'm CodeLearn AI. What can I help you with?",
   "Stuck on a coding problem? I'm here to help!",
   "What are we building today?",
 ];
@@ -236,7 +236,8 @@ const TutorChat = () => {
         aria-expanded={false}
         className="mentor-launcher fixed bottom-5 right-5 z-50 flex items-center justify-center w-14 h-14 rounded-2xl border border-primary/30 bg-gradient-primary text-primary-foreground shadow-lg hover:scale-105 transition-transform"
       >
-        <Bot className="w-7 h-7" aria-hidden="true" />
+        <Bot className="mentor-bot w-7 h-7" aria-hidden="true" />
+        <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-primary border-2 border-background" aria-hidden="true" />
       </button>
       </TooltipTrigger>
       <TooltipContent side="left">Ask CodeLearn AI</TooltipContent>

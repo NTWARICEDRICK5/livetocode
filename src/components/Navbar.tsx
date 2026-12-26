@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Code2, Menu, X, LogOut, User as UserIcon, Bot } from "lucide-react";
+import { Code2, Menu, X, LogOut, User as UserIcon } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import GlobalSearch from "@/components/GlobalSearch";
@@ -29,15 +29,10 @@ const Navbar = () => {
   const initial = (user?.user_metadata?.full_name || user?.email || "U").charAt(0).toUpperCase();
   const avatar = user?.user_metadata?.avatar_url as string | undefined;
 
-  const openMentor = () => {
-    setMenuOpen(false);
-    window.dispatchEvent(new Event("open-ai-mentor"));
-  };
-
   return (
     <nav aria-label="Main navigation" className="fixed top-0 left-0 right-0 z-50 border-b border-border/60 backdrop-blur-xl bg-background/90">
       {pathname === "/" && <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-card focus:p-3 focus:z-50">Skip to content</a>}
-      <div className="max-w-[1400px] mx-auto px-4 lg:px-6 h-20 flex items-center justify-between gap-3">
+      <div className="w-full px-4 lg:px-10 h-20 flex items-center justify-between gap-3">
         <Link to="/" className="flex items-center gap-2 group shrink-0">
           <div className="w-9 h-9 rounded-lg bg-gradient-primary flex items-center justify-center glow-cyan group-hover:scale-105 transition-transform">
             <Code2 className="w-5 h-5 text-primary-foreground" />
@@ -63,12 +58,6 @@ const Navbar = () => {
               {link.label}
             </NavLink>
           ))}
-          <button
-            onClick={openMentor}
-            className="px-2 py-2 text-xs xl:text-sm text-muted-foreground hover:text-primary transition-colors rounded-md hover:bg-secondary/50 flex items-center gap-1.5"
-          >
-            <Bot className="w-4 h-4" /> AI Mentor
-          </button>
         </div>
 
         <div className="hidden lg:flex items-center gap-2">
@@ -146,12 +135,6 @@ const Navbar = () => {
               {link.label}
             </NavLink>
           ))}
-          <button
-            onClick={openMentor}
-            className="w-full text-left px-6 py-3 text-sm text-muted-foreground hover:text-primary hover:bg-secondary/30 transition-colors"
-          >
-            AI Mentor
-          </button>
           {user && (
             <Link
               to="/profile"

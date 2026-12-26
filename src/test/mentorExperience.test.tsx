@@ -21,11 +21,11 @@ describe("AI Mentor friendly, nonintrusive interactions", () => {
   });
   it("shows varied greetings occasionally, hides them, and honors dismissal", () => {
     mount();
-    expect(screen.queryByText("Hey there! Need help learning something?")).not.toBeInTheDocument();
+    expect(screen.queryByText("Hey, I'm CodeLearn AI. What can I help you with?")).not.toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(6000); });
-    expect(screen.getByText("Hey there! Need help learning something?")).toBeInTheDocument();
+    expect(screen.getByText("Hey, I'm CodeLearn AI. What can I help you with?")).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(10000); });
-    expect(screen.queryByText("Hey there! Need help learning something?")).not.toBeInTheDocument();
+    expect(screen.queryByText("Hey, I'm CodeLearn AI. What can I help you with?")).not.toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(104000); });
     expect(screen.getByText("Stuck on a coding problem? I'm here to help!")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Dismiss mentor greeting" }));
@@ -35,7 +35,7 @@ describe("AI Mentor friendly, nonintrusive interactions", () => {
   it("opens the real panel from a greeting and stays quiet while it is open", () => {
     mount();
     act(() => { vi.advanceTimersByTime(6000); });
-    fireEvent.click(screen.getByText("Hey there! Need help learning something?"));
+    fireEvent.click(screen.getByText("Hey, I'm CodeLearn AI. What can I help you with?"));
     expect(screen.getByLabelText("Message AI Mentor")).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(240000); });
     expect(screen.queryByRole("button", { name: "Dismiss mentor greeting" })).not.toBeInTheDocument();

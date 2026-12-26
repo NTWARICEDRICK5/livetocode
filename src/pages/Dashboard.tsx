@@ -59,7 +59,7 @@ const Dashboard = () => {
         <Navbar />
         <main className="container mx-auto px-4 pt-32 pb-24 text-center">
           <h1 className="text-4xl font-extrabold mb-3">
-            Your <span className="text-gradient-primary">Quadrant</span> dashboard
+            Your <span className="text-gradient-primary">CodeLearn</span> dashboard
           </h1>
           <p className="text-muted-foreground mb-8">
             Sign in to save your progress, earn XP, build streaks and pick up exactly where you stopped.
