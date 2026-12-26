@@ -19,7 +19,7 @@ const corsHeaders = {
 type Language = "python" | "c" | "cpp";
 
 const COMPILERS: Record<Language, string> = {
-  python: "cpython-3.13.8",
+  python: "cpython-3.13.18",
   c: "gcc-13.2.0-c",
   cpp: "gcc-13.2.0",
 };
